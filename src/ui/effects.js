@@ -17,7 +17,7 @@ export function celebrate() {
     particleCount: 90,
     spread: 75,
     origin: { y: 0.65 },
-    colors: ['#4f46e5', '#818cf8', '#f97316', '#22c55e', '#facc15'],
+    colors: ['#7c3aed', '#a78bfa', '#c026d3', '#22c55e', '#facc15'],
   });
 }
 

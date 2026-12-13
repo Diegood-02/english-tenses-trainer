@@ -3,9 +3,21 @@ import ppAlreadyYet from './pp-already-yet.js';
 import usedTo from './used-to.js';
 import condReal from './cond-real.js';
 import condUnreal from './cond-unreal.js';
+import advice from './advice-modals.js';
+import asAs from './as-as.js';
+import indefinite from './indefinite-pronouns.js';
+import phrasal from './phrasal-verbs.js';
+import ppVsPpc from './pp-vs-continuous.js';
+import futureForms from './future-forms.js';
+import reported from './reported-speech.js';
+import indirect from './indirect-questions.js';
+import articles from './articles.js';
 
 // Para agregar un tema: crea su archivo en esta carpeta (misma forma que los demás) y añádelo aquí.
-export const TOPICS = [ppTime, ppAlreadyYet, usedTo, condReal, condUnreal];
+export const TOPICS = [
+  ppTime, ppAlreadyYet, ppVsPpc, usedTo, condReal, condUnreal, futureForms, reported, indirect,
+  articles, advice, asAs, indefinite, phrasal,
+];
 
 export const TOPIC_BY_ID = Object.fromEntries(TOPICS.map(t => [t.id, t]));
 

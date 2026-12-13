@@ -12,7 +12,7 @@ Aplicación web para practicar los tiempos verbales en inglés. / Web app to pra
 - **Tarjetas:** memoriza el pasado y el participio de los verbos.
 
 **Gramática por temas** (con reglas, *Accuracy check*, *Register check* y ejercicios)
-- Present perfect: ever / never / for / since · already / yet · used to · condicionales reales e irreales.
+- 14 temas: present perfect (ever/never/for/since, already/yet, vs. continuous), used to, condicionales reales e irreales, will / going to / present continuous, reported speech, preguntas indirectas, artículos, consejos con modales, (not) as … as, pronombres indefinidos y phrasal verbs.
 - Cada tema trae reglas con ejemplos, errores comunes (✗ / ✓), contraste formal / informal y 15 ejercicios: completar, elegir, corregir, ordenar y transformar.
 
 **Vocabulario y frases:** 8 categorías temáticas con tarjetas (repetición espaciada) y expresiones funcionales (cambiar de opinión, reaccionar, aclarar…).
