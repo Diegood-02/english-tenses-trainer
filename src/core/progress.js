@@ -6,6 +6,8 @@ export const XP = { correct: 10, flashcard: 5, dictation: 15, hangmanWin: 15 };
 
 export const defaultState = () => ({
   tenses: {},
+  topics: {},
+  trophies: {},
   hangman: { won: 0, lost: 0 },
   cards: {},
   xp: 0,
@@ -49,15 +51,18 @@ export const dailyCount = (s, today) => (s.daily.date === today ? s.daily.count 
 const bumpDaily = (daily, today, n) =>
   ({ date: today, count: (daily.date === today ? daily.count : 0) + n });
 
-// tenseId es opcional: las tarjetas de verbos no cuentan para las estadísticas por tiempo
-export function applyAnswer(s, { tenseId, key, ok, now, xp = XP.correct }) {
+const bump = (group, id, ok) => {
+  const stat = group[id] || { ok: 0, total: 0 };
+  return { ...group, [id]: { ok: stat.ok + (ok ? 1 : 0), total: stat.total + 1 } };
+};
+
+// tenseId y topicId son opcionales: las tarjetas de verbos y de vocabulario no cuentan en las estadísticas
+export function applyAnswer(s, { tenseId, topicId, key, ok, now, xp = XP.correct }) {
   const today = dayKey(new Date(now));
-  const stat = s.tenses[tenseId] || { ok: 0, total: 0 };
   return {
     ...s,
-    tenses: tenseId
-      ? { ...s.tenses, [tenseId]: { ok: stat.ok + (ok ? 1 : 0), total: stat.total + 1 } }
-      : s.tenses,
+    tenses: tenseId ? bump(s.tenses, tenseId, ok) : s.tenses,
+    topics: topicId ? bump(s.topics || {}, topicId, ok) : s.topics || {},
     cards: { ...s.cards, [key]: review(s.cards[key], ok, now) },
     xp: s.xp + (ok ? xp : 0),
     daily: bumpDaily(s.daily, today, ok ? 1 : 0),

@@ -1,7 +1,7 @@
 // Service worker: la app funciona sin conexión después de la primera visita.
 // Navegación: red primero (para recibir actualizaciones), caché si no hay conexión.
 // Recursos (JS, CSS, fuentes con hash): caché primero y se actualiza en segundo plano.
-const CACHE = 'ett-v3';
+const CACHE = 'ett-v4';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-512.png'];
 
 self.addEventListener('install', event => {

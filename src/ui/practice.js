@@ -2,17 +2,18 @@ import { state, commit } from '../core/store.js';
 import {
   applyAnswer, applyHangman, dailyCount, dayKey, levelInfo, DAILY_GOAL, XP,
 } from '../core/progress.js';
+import { newlyEarned } from '../core/achievements.js';
 import { animate, celebrate, floatText, toast } from './effects.js';
 import { icon } from './icons.js';
-import { tr } from '../i18n.js';
+import { tr, loc } from '../i18n.js';
 
 // Aciertos seguidos en la sesión actual (no se guarda)
 let combo = 0;
 
-export function recordAnswer({ ok, tenseId, key, card, xp = XP.correct }) {
+export function recordAnswer({ ok, tenseId, topicId, key, card, xp = XP.correct }) {
   const now = Date.now();
   const before = snapshot(now);
-  commit(applyAnswer(state, { tenseId, key, ok, now, xp }));
+  commit(applyAnswer(state, { tenseId, topicId, key, ok, now, xp }));
   combo = ok ? combo + 1 : 0;
   reward({ ok, card, gained: ok ? xp : 0, before, now });
 }
@@ -24,6 +25,14 @@ export function recordHangmanResult(won, card) {
   reward({ ok: won, card, gained: won ? XP.hangmanWin : 0, before, now });
 }
 
+// Registra los trofeos recién cumplidos y devuelve el primero para avisar
+function unlockTrophies(now) {
+  const earned = newlyEarned(state, now);
+  if (!earned.length) return null;
+  commit({ ...state, trophies: { ...state.trophies, ...Object.fromEntries(earned.map(a => [a.id, now])) } });
+  return { es: earned[0].es, en: earned[0].en };
+}
+
 const snapshot = now => ({
   daily: dailyCount(state, dayKey(new Date(now))),
   rank: levelInfo(state.xp).level,
@@ -33,8 +42,12 @@ function reward({ ok, card, gained, before, now }) {
   animate(card, ok ? 'pop' : 'shake');
   if (gained) floatText(card, `+${gained} XP`);
 
+  const trophy = unlockTrophies(now);
   const after = snapshot(now);
-  if (after.rank > before.rank) {
+  if (trophy) {
+    celebrate();
+    toast(tr('trophy_toast', { name: loc(trophy) }));
+  } else if (after.rank > before.rank) {
     celebrate();
     toast(tr('rank_up', { n: after.rank }));
   } else if (before.daily < DAILY_GOAL && after.daily >= DAILY_GOAL) {

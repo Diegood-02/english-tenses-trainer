@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
 import './styles/main.css';
 
 import { tr, lang, setLang } from './i18n.js';
@@ -21,6 +22,11 @@ import timed from './views/timed.js';
 import review from './views/review.js';
 import hangman from './views/hangman.js';
 import progress from './views/progress.js';
+import topic from './views/topic.js';
+import grammar from './views/grammar.js';
+import vocab from './views/vocab.js';
+import phrases from './views/phrases.js';
+import searchView from './views/search.js';
 
 // Cada ruta pertenece a una pestaña de la navegación
 const ROUTES = {
@@ -38,6 +44,11 @@ const ROUTES = {
   review: [review, 'practice'],
   hangman: [hangman, 'practice'],
   progress: [progress, 'progress'],
+  topic: [topic, 'learn'],
+  grammar: [grammar, 'practice'],
+  vocab: [vocab, 'learn'],
+  phrases: [phrases, 'learn'],
+  search: [searchView, null],
 };
 const NAV = [
   ['home', 'House'],
@@ -72,6 +83,8 @@ function renderShell(active) {
       ${icon(ic)}<span>${tr(`nav_${name}`)}</span>
     </a>`).join('');
   $('#lang').textContent = lang === 'es' ? 'EN' : 'ES';
+  $('#search').title = tr('open_search');
+  $('#search').setAttribute('aria-label', tr('nav_search'));
   $('#lang').title = tr('lang_switch');
   $('#theme').innerHTML = icon(themeIcon());
   $('#theme').title = tr(`theme_${theme}`);
@@ -103,6 +116,16 @@ document.addEventListener('click', e => {
     setLevel(levelBtn.dataset.level);
     route();
   }
+});
+
+$('#search').innerHTML = icon('Search');
+$('#search').onclick = () => { location.hash = '#/search'; };
+
+// "/" abre el buscador desde cualquier pantalla (si no estás escribiendo)
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input, textarea')) return;
+  e.preventDefault();
+  location.hash = '#/search';
 });
 
 $('#lang').onclick = () => {

@@ -3,12 +3,14 @@ import {
   Monitor, Volume2, Zap, Trophy, ArrowRight, ArrowLeft, Lightbulb, Search, Check, X,
   RotateCcw, Heart, Snail, Headphones, NotebookPen, Timer, Layers, GraduationCap, History,
   Dumbbell, Eraser, PartyPopper,
+  Hourglass, CircleCheck, CircleX, Repeat, GitBranch, Sparkles, Building2, Bus, Cpu, Smile, Compass, Footprints, Bomb, Thermometer, RefreshCw, MessageSquareQuote, Newspaper, HeartPulse, CircleHelp, Rocket, Medal, Crown, ListChecks, BadgeCheck, Award, Brain, Star, Lock, Library, Languages, Shuffle, Pencil, Wrench, SpellCheck, BookMarked, ChevronRight, Replace,
 } from 'lucide';
 
 const ICONS = {
   House, BookOpen, PenLine, Target, Puzzle, ChartColumn, Flame, Sun, Moon, Monitor, Volume2,
   Zap, Trophy, ArrowRight, ArrowLeft, Lightbulb, Search, Check, X, RotateCcw, Heart, Snail,
   Headphones, NotebookPen, Timer, Layers, GraduationCap, History, Dumbbell, Eraser, PartyPopper,
+  Hourglass, CircleCheck, CircleX, Repeat, GitBranch, Sparkles, Building2, Bus, Cpu, Smile, Compass, Footprints, Bomb, Thermometer, RefreshCw, MessageSquareQuote, Newspaper, HeartPulse, CircleHelp, Rocket, Medal, Crown, ListChecks, BadgeCheck, Award, Brain, Star, Lock, Library, Languages, Shuffle, Pencil, Wrench, SpellCheck, BookMarked, ChevronRight, Replace,
 };
 
 const cache = new Map();

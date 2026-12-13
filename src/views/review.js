@@ -4,9 +4,12 @@ import { tr } from '../i18n.js';
 import { icon } from '../ui/icons.js';
 import { backLink, viewHead, optionShortcuts } from '../ui/components.js';
 import { conjQuestion, choiceQuestion, questionFromKey, pickForm } from '../ui/questions.js';
+import { topicQuestion } from '../ui/exercises.js';
+import { exerciseFromKey } from '../core/topics.js';
 
 // Repite solo lo que fallaste, con el mismo tipo de ejercicio en que lo fallaste
-export const reviewKeys = () => errorKeys(state.cards).filter(k => questionFromKey(k));
+export const reviewKeys = () => errorKeys(state.cards)
+  .filter(k => (k.startsWith('top|') ? exerciseFromKey(k) : questionFromKey(k)));
 
 export default function review(el) {
   let lastKey = null;
@@ -40,7 +43,8 @@ export default function review(el) {
     lastKey = key;
 
     const mode = key.split('|')[0];
-    if (mode === 'conj') conjQuestion(card, questionFromKey(key, 'aff'), { onNext: next });
+    if (mode === 'top') topicQuestion(card, exerciseFromKey(key), { onNext: next });
+    else if (mode === 'conj') conjQuestion(card, questionFromKey(key, 'aff'), { onNext: next });
     else choiceQuestion(card, questionFromKey(key, mode === 'id' ? pickForm('mix') : 'aff'), { onNext: next, listen: mode === 'lis' });
   }
 

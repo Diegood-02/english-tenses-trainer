@@ -8,7 +8,11 @@ import { speak, canSpeak, speakButton } from '../ui/speech.js';
 import { backLink, viewHead, chipRow } from '../ui/components.js';
 import { recordAnswer, comboBadge, refreshCombo } from '../ui/practice.js';
 import { pickForm } from '../ui/questions.js';
-import { levelTenses, levelVerbs } from '../ui/level.js';
+import { level, levelTenses, levelVerbs } from '../ui/level.js';
+import { state } from '../core/store.js';
+import { pickKey } from '../core/srs.js';
+import { exercisePool, exerciseFromKey } from '../core/topics.js';
+import { topicQuestion } from '../ui/exercises.js';
 
 // Oración aleatoria del nivel; la palabra "I" se mantiene en mayúscula
 function randomSentence() {
@@ -23,6 +27,7 @@ function randomSentence() {
   return { v, tense, form, text: sentence(tense, v, rand(SUBJECTS), form, rand(tense.markers)) };
 }
 
+const GRAMMAR_MODES = ['g_order', 'g_fix', 'g_fill', 'g_transform'];
 const tokenize = text => text.replace(/[.?]$/, '').split(' ');
 const lower = w => (w === 'I' ? w : w.toLowerCase());
 
@@ -41,6 +46,7 @@ export default function writing(el) {
   function drawModes() {
     const items = [['order', tr('order')]];
     if (canSpeak) items.push(['dictation', tr('dictation')]);
+    GRAMMAR_MODES.forEach(t => items.push([t, tr(`type_${t.slice(2)}`)]));
     modes.innerHTML = chipRow(items, mode, 'mode');
   }
 
@@ -52,7 +58,22 @@ export default function writing(el) {
     next();
   };
 
-  const next = () => (mode === 'order' ? orderQuestion() : dictationQuestion());
+  const next = () => {
+    if (GRAMMAR_MODES.includes(mode)) return grammarQuestion();
+    return mode === 'order' ? orderQuestion() : dictationQuestion();
+  };
+
+  // Ejercicios de gramática de un solo tipo: reordenar, corregir, completar o transformar
+  let lastKey = null;
+  function grammarQuestion() {
+    const pool = exercisePool({ level, types: [mode.slice(2)] });
+    if (!pool.length) {
+      card.innerHTML = `<div class="center-card"><p>${tr('no_exercises')}</p></div>`;
+      return;
+    }
+    lastKey = pickKey(pool.map(i => i.key), state.cards, Date.now(), Math.random, lastKey);
+    topicQuestion(card, exerciseFromKey(lastKey), { onNext: next });
+  }
 
   const header = q => `
     <div class="quiz-top">

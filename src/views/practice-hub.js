@@ -19,6 +19,7 @@ export default function practiceHub(el) {
 
     <section class="modes">
       ${linkCard({ href: '#/conjugate', icon: 'PenLine', title: tr('nav_conjugate'), desc: tr('mode_conjugate_desc') })}
+      ${linkCard({ href: '#/grammar', icon: 'SpellCheck', title: tr('nav_grammar'), desc: tr('mode_grammar_desc') })}
       ${linkCard({ href: '#/identify', icon: 'Target', title: tr('nav_identify'), desc: tr('mode_identify_desc') })}
       ${linkCard({ href: '#/listening', icon: 'Headphones', title: tr('nav_listening'), desc: tr('mode_listening_desc') })}
       ${linkCard({ href: '#/writing', icon: 'NotebookPen', title: tr('nav_writing'), desc: tr('mode_writing_desc') })}

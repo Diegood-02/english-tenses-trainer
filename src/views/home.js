@@ -4,11 +4,14 @@ import {
 } from '../core/progress.js';
 import { dueCount, masteredCount } from '../core/srs.js';
 import { TENSE_BY_ID } from '../core/tenses.js';
-import { tr, tenseName } from '../i18n.js';
+import { ACHIEVEMENTS, context } from '../core/achievements.js';
+import { TOPIC_BY_ID } from '../data/topics/index.js';
+import { tr, tenseName, loc } from '../i18n.js';
 import { icon } from '../ui/icons.js';
 import { fillBars } from '../ui/effects.js';
 import { linkCard } from '../ui/components.js';
 import { levelPicker } from '../ui/level.js';
+import { levelCards, trophyTile, nextTrophy } from '../ui/mastery.js';
 import { reviewKeys } from './review.js';
 
 export default function home(el) {
@@ -19,8 +22,15 @@ export default function home(el) {
   const daily = dailyCount(state, today);
   const due = dueCount(state.cards, now);
   const errors = reviewKeys().length;
-  const weak = weakTenses(state.tenses, 3).filter(w => TENSE_BY_ID[w.id]);
   const goalPct = Math.min(daily / DAILY_GOAL, 1) * 100;
+  const weak = [
+    ...weakTenses(state.tenses, 3).filter(w => TENSE_BY_ID[w.id])
+      .map(w => ({ ...w, href: `#/theory/${w.id}`, name: tenseName(TENSE_BY_ID[w.id]) })),
+    ...weakTenses(state.topics || {}, 3).filter(w => TOPIC_BY_ID[w.id])
+      .map(w => ({ ...w, href: `#/topic/${w.id}`, name: loc(TOPIC_BY_ID[w.id].title) })),
+  ].sort((a, b) => a.pct - b.pct).slice(0, 4);
+  const earned = Object.keys(state.trophies || {}).length;
+  const upcoming = nextTrophy(state);
 
   el.innerHTML = `
     <section class="card hero">
@@ -44,6 +54,12 @@ export default function home(el) {
         </div>
       </div>
     </section>
+
+    <form class="search big" id="quick-search" role="search">
+      ${icon('Search', 20)}
+      <input id="qs" type="search" placeholder="${tr('search_all')}" aria-label="${tr('search_all')}" autocomplete="off">
+      <kbd class="search-kbd">/</kbd>
+    </form>
 
     <section class="card level-card">
       <div>
@@ -72,24 +88,41 @@ export default function home(el) {
       </div>
     </section>
 
+    <h2 class="section-title">${tr('mastery_levels')}</h2>
+    ${levelCards(state)}
+
+    <div class="section-row">
+      <h2 class="section-title">${tr('trophies')} <span class="muted small">· ${tr('trophies_count', { a: earned, b: ACHIEVEMENTS.length })}</span></h2>
+      <a class="inline-link small" href="#/progress">${tr('see_all')} ${icon('ArrowRight', 14)}</a>
+    </div>
+    ${upcoming ? `<section class="trophies one">${trophyTile(upcoming, context(state))}</section>` : ''}
+
     <h2 class="section-title">${tr('modes')}</h2>
     <section class="modes">
       ${linkCard({ href: '#/conjugate', icon: 'PenLine', title: tr('nav_conjugate'), desc: tr('mode_conjugate_desc') })}
+      ${linkCard({ href: '#/grammar', icon: 'SpellCheck', title: tr('nav_grammar'), desc: tr('mode_grammar_desc') })}
       ${linkCard({ href: '#/listening', icon: 'Headphones', title: tr('nav_listening'), desc: tr('mode_listening_desc') })}
       ${linkCard({ href: '#/writing', icon: 'NotebookPen', title: tr('nav_writing'), desc: tr('mode_writing_desc') })}
       ${linkCard({ href: '#/timed', icon: 'Timer', title: tr('nav_timed'), desc: tr('mode_timed_desc') })}
+      ${linkCard({ href: '#/phrases', icon: 'MessageSquareQuote', title: tr('nav_phrases'), desc: tr('mode_phrases_desc') })}
     </section>
 
     ${weak.length ? `
       <h2 class="section-title">${tr('weak')}</h2>
       <section class="card list">
         ${weak.map(w => `
-          <a class="weak-row" href="#/theory/${w.id}">
-            <span>${tenseName(TENSE_BY_ID[w.id])}</span>
+          <a class="weak-row" href="${w.href}">
+            <span>${w.name}</span>
             <span class="bar"><span data-width="${w.pct}"></span></span>
             <span class="muted small num">${w.pct}%</span>
           </a>`).join('')}
       </section>` : ''}`;
+
+  el.querySelector('#quick-search').onsubmit = e => {
+    e.preventDefault();
+    const q = el.querySelector('#qs').value.trim();
+    location.hash = q ? `#/search/${encodeURIComponent(q)}` : '#/search';
+  };
 
   fillBars(el);
 }
